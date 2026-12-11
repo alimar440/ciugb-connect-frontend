@@ -34,16 +34,14 @@ import { IconComponent } from '../../shared/icon.component';
             <app-icon name="CalendarDays" />
             <div>
               <strong>{{ store.event().dateLabel }}</strong>
-              <p>Le calendrier sera communiqué par le club.</p>
             </div>
           </div>
-          <div class="detail-row">
-            <app-icon name="MapPin" />
-            <div>
-              <strong>{{ store.event().location }}</strong>
-              <p>La salle et les modalités d’accès seront confirmées.</p>
+          @if (store.event().location) {
+            <div class="detail-row">
+              <app-icon name="MapPin" />
+              <div><strong>{{ store.event().location }}</strong></div>
             </div>
-          </div>
+          }
           <h3>Avant de venir</h3>
           <p>
             Le club vous contacte après votre réservation. Une fois le paiement

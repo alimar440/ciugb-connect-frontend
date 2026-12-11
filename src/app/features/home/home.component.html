@@ -18,8 +18,10 @@
       /></a>
     </div>
     <div class="hero-meta">
-      <span><app-icon name="CalendarDays" [size]="16" />29 novembre · 21h30</span
-      ><span><app-icon name="MapPin" [size]="16" />UGB 2</span>
+      <span><app-icon name="CalendarDays" [size]="16" />{{ event.dateLabel }}</span>
+      @if (event.location) {
+        <span><app-icon name="MapPin" [size]="16" />{{ event.location }}</span>
+      }
     </div>
   </div>
   <div class="thriller-art">
@@ -45,7 +47,7 @@
     <h2 id="trailer-title">La bande-annonce.</h2>
     <p>
       Découvrez l’univers de la soirée avant de réserver votre place pour le
-      29 novembre à 21h30, à UGB 2.
+      {{ schedule.dateLabel }} à {{ schedule.time }}.
     </p>
   </div>
   <button
@@ -97,10 +99,14 @@
           <span class="ticket-offer-series">Weekend Tech</span>
         </div>
         <div class="ticket-offer-event">
-          <time class="ticket-offer-date" datetime="2026-11-29T21:30:00Z">29<span>NOVEMBRE</span></time>
+          <time class="ticket-offer-date" [attr.datetime]="schedule.startsAt">{{ schedule.day }}<span>{{ schedule.month }}</span></time>
           <div class="ticket-offer-title">
             <h2 id="ticket-offer-title">Soirée cinéma</h2>
-            <p><strong>21h30</strong><span aria-hidden="true">/</span><strong>UGB 2</strong></p>
+            <p><strong>{{ schedule.time }}</strong>
+              @if (event.location) {
+                <span aria-hidden="true">/</span><strong>{{ event.location }}</strong>
+              }
+            </p>
           </div>
         </div>
         <p class="ticket-offer-digital">Votre billet avec QR personnel, en PDF ou PNG.</p>

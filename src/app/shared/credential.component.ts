@@ -6,7 +6,7 @@ import { ClubStore } from '../services/club-store.service';
 import { DownloadFormat, DownloadService } from '../services/download.service';
 import { QrComponent } from './qr.component';
 import { IconComponent } from './icon.component';
-import { STATUS_LABELS } from '../core/catalog';
+import { CINEMA, STATUS_LABELS } from '../core/catalog';
 @Component({
   selector: 'app-credential',
   imports: [FormsModule, DatePipe, QrComponent, IconComponent],
@@ -48,7 +48,9 @@ import { STATUS_LABELS } from '../core/catalog';
               <span class="genre-label">WEEKEND TECH · CLUB INFORMATIQUE</span>
               <h3>Soirée cinéma</h3>
               <p class="ticket-holder">{{ reservation().fullName }}</p>
-              <p class="ticket-location">UGB 2 · Université Gaston Berger<br />29 novembre · 21h30</p>
+              <p class="ticket-location">{{ event.dateLabel }}
+                @if (event.location) { <br />{{ event.location }} }
+              </p>
               <span class="ticket-admit"
                 >ENTRÉE {{ i + 1 }} / {{ reservation().quantity }}</span
               >
@@ -124,6 +126,7 @@ import { STATUS_LABELS } from '../core/catalog';
   `,
 })
 export class CredentialComponent {
+  readonly event = CINEMA;
   readonly reservation = input.required<Reservation>();
   readonly labels = STATUS_LABELS;
   readonly format = signal<DownloadFormat>('pdf');

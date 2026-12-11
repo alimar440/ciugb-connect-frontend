@@ -49,8 +49,8 @@ export class ClubStore {
         configured: boolean;
         event: EventConfig;
       }>('/api/config');
-      // Date and venue have been announced by the club. Keep price, capacity
-      // and remaining places supplied live by the reservation API.
+      // The catalogue controls public details, including withholding the venue.
+      // Keep price, capacity and remaining places supplied live by the API.
       this.event.set({
         ...config.event,
         name: CINEMA.name,

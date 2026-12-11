@@ -8,6 +8,7 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import { validateReservation } from '../src/app/core/reservation-rules.js';
+import { CINEMA } from '../src/app/core/catalog.js';
 import type {
   AccessResult,
   Reservation,
@@ -237,9 +238,9 @@ export default async function handler(
         .json({
           configured: configured(),
           event: {
-            name: 'Soirée thriller du Weekend Tech',
-            dateLabel: 'Date et horaire à confirmer',
-            location: 'Campus UGB, Saint-Louis · salle à confirmer',
+            name: CINEMA.name,
+            dateLabel: CINEMA.dateLabel,
+            location: CINEMA.location,
             ticketPrice: price,
             capacity,
             remaining: Math.max(0, capacity - occupied),

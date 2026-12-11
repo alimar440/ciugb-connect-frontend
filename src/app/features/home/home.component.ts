@@ -2,12 +2,15 @@ import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon.component';
 import { ClubLogoComponent } from '../../shared/club-logo.component';
+import { CINEMA, CINEMA_SCHEDULE } from '../../core/catalog';
 @Component({
   selector: 'app-home',
   imports: [RouterLink, IconComponent, ClubLogoComponent],
   templateUrl: './home.component.html',
 })
 export class HomeComponent {
+  readonly event = CINEMA;
+  readonly schedule = CINEMA_SCHEDULE;
   readonly trailerOpen = signal(false);
   readonly steps = [
     {
