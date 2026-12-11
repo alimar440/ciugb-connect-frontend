@@ -40,41 +40,67 @@
     @if (error()) {
       <p class="error-banner" role="alert">{{ error() }}</p>
     }
-    @if (confirmation(); as reservation) {
-      <section
-        class="panel payment-confirmation"
-        role="region"
-        aria-label="Confirmation du paiement"
-      >
-        <p class="eyebrow">CONFIRMATION MANUELLE DU PAIEMENT</p>
-        <h2>Le club a-t-il bien reçu {{ reservation.amount }} FCFA ?</h2>
-        <p>
-          Participant : <strong>{{ reservation.fullName }}</strong> ·
-          {{ reservation.quantity }} place(s). La validation rend le billet et
-          son QR accessibles au participant.
+    <dialog
+      #paymentDialog
+      class="payment-dialog"
+      aria-labelledby="payment-dialog-title"
+      aria-describedby="payment-dialog-description"
+      [attr.aria-busy]="!!busy()"
+      (cancel)="cancelPaymentConfirmation($event)"
+      (keydown)="trapPaymentFocus($event)"
+      (click)="dismissPaymentBackdrop($event)"
+    >
+      <div class="payment-dialog-body">
+        <button
+          type="button"
+          class="icon-button payment-dialog-close"
+          aria-label="Fermer la confirmation du paiement"
+          (click)="closePaymentConfirmation()"
+          [disabled]="!!busy()"
+        ><app-icon name="X" [size]="20" /></button>
+        <p class="eyebrow">CONFIRMATION DU PAIEMENT</p>
+        <h2 id="payment-dialog-title">Valider ce paiement ?</h2>
+        <p id="payment-dialog-description" class="payment-dialog-description">
+          Les billets et leurs QR seront disponibles après validation.
         </p>
-        <div class="button-row">
+        @if (confirmation(); as reservation) {
+          <dl class="payment-details">
+            <div class="payment-amount"><dt>Montant reçu</dt><dd>{{ reservation.amount.toLocaleString('fr-SN') }} <span>FCFA</span></dd></div>
+            <div><dt>Participant</dt><dd>{{ reservation.fullName }}</dd></div>
+            <div><dt>Réservation</dt><dd>{{ reservation.quantity }} place(s)</dd></div>
+          </dl>
+        }
+        @if (paymentError()) {
+          <p class="error-banner" role="alert" tabindex="-1">{{ paymentError() }}</p>
+        }
+      </div>
+      <div class="payment-dialog-actions">
           <button
-            class="button"
-            (click)="action(reservation, 'validate')"
-            [disabled]="!!busy()"
-          >
-            Oui, paiement reçu — valider le billet</button
-          ><button
+            type="button"
             class="button button-outline"
-            (click)="confirmation.set(null)"
+            autofocus
+            (click)="closePaymentConfirmation()"
+            [disabled]="!!busy()"
+          >Retour</button>
+          <button
+            type="button"
+            class="button"
+            (click)="confirmPayment()"
             [disabled]="!!busy()"
           >
-            Retour
+            @if (busy()) {
+              <app-loading label="Validation en cours…" [announce]="false" />
+            } @else {
+              Oui, paiement reçu — valider le billet
+            }
           </button>
-        </div>
-      </section>
-    }
+      </div>
+    </dialog>
     <div class="panel purchases-panel">
       <div class="section-heading">
         <div>
           <p class="eyebrow">LE REGISTRE DU WEEKEND TECH</p>
-          <h2>Réservations</h2>
+          <h2 #bookingsTitle tabindex="-1">Réservations</h2>
         </div>
         <span class="small muted">{{ filtered().length }} dossier(s)</span>
       </div>
@@ -155,7 +181,7 @@
                     }}</button
                   ><button
                     class="button button-small"
-                    (click)="confirmation.set(reservation)"
+                    (click)="openPaymentConfirmation(reservation)"
                     [disabled]="!!busy()"
                   >
                     Confirmer le paiement
