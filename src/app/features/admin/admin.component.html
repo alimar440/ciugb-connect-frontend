@@ -22,6 +22,9 @@
         <button class="text-link" (click)="logout()">Se déconnecter</button>
       }
     </div>
+    @if (busy()) {
+      <p class="small muted"><app-loading label="Enregistrement de la modification…" /></p>
+    }
     <div class="stats-grid reservation-stats">
       @for (stat of stats(); track stat.label) {
         <article class="stat-card">
@@ -101,8 +104,8 @@
         </div>
       </div>
       @if (loading()) {
-        <p role="status">Chargement des réservations…</p>
-      } @else {
+        <p><app-loading label="Chargement des réservations…" /></p>
+      } @else if (!error()) {
         <div class="admin-bookings">
           @for (reservation of filtered(); track reservation.id) {
             <article class="admin-booking">

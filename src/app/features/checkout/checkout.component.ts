@@ -4,13 +4,16 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ClubStore } from '../../services/club-store.service';
 import { Reservation } from '../../models/domain';
 import { IconComponent } from '../../shared/icon.component';
+import { LoadingIndicatorComponent } from '../../shared/loading-indicator.component';
+import { CINEMA_FILM } from '../../core/catalog';
 @Component({
   selector: 'app-checkout',
-  imports: [ReactiveFormsModule, RouterLink, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, LoadingIndicatorComponent],
   templateUrl: './checkout.component.html',
 })
 export class CheckoutComponent {
   readonly store = inject(ClubStore);
+  readonly film = CINEMA_FILM;
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   readonly busy = signal(false);

@@ -7,6 +7,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { AdminGateComponent } from '../../shared/admin-gate.component';
 import { Reservation } from '../../models/domain';
 import { STATUS_LABELS } from '../../core/catalog';
+import { LoadingIndicatorComponent } from '../../shared/loading-indicator.component';
 @Component({
   selector: 'app-admin',
   imports: [
@@ -16,6 +17,7 @@ import { STATUS_LABELS } from '../../core/catalog';
     RouterLink,
     IconComponent,
     AdminGateComponent,
+    LoadingIndicatorComponent,
   ],
   templateUrl: './admin.component.html',
 })

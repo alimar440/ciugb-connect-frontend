@@ -3,6 +3,7 @@ import { toString } from 'qrcode';
 import { Reservation } from '../models/domain';
 import { ClubStore } from './club-store.service';
 import { credentialArtwork } from '../core/credential-artwork';
+import { CINEMA_FILM } from '../core/catalog';
 export type DownloadFormat = 'pdf' | 'png' | 'svg';
 @Injectable({ providedIn: 'root' })
 export class DownloadService {
@@ -68,7 +69,7 @@ export class DownloadService {
       compress: true,
     });
     pdf.setProperties({
-      title: 'Billet thriller · Weekend Tech',
+      title: `Billet ${CINEMA_FILM} · Weekend Tech`,
       author: 'Club Informatique UGB',
     });
     pdf.addImage(canvas, 'PNG', 0, 0, 104, 65, undefined, 'FAST');

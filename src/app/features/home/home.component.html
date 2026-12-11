@@ -3,12 +3,12 @@
     <p class="eyebrow">
       WEEKEND TECH · CLUB INFORMATIQUE UGB
     </p>
-    <span class="genre-label">SOIRÉE CINÉMA · THRILLER</span>
+    <span class="genre-label">SOIRÉE CINÉMA</span>
     <h1>
-      Une soirée cinéma.<br /><em>Un moment<br />à partager.</em>
+      {{ film }}.<br /><em>À voir<br />ensemble.</em>
     </h1>
     <p class="hero-description">
-      Le Club Informatique de l’UGB vous donne rendez-vous pour la soirée cinéma du Weekend Tech. Réservez votre place ; l’équipe vous contactera pour le paiement.
+      {{ film }} à l’affiche de la soirée cinéma du Weekend Tech. Réservez votre place ; l’équipe du Club Informatique de l’UGB vous contactera pour le paiement.
     </p>
     <div class="button-row">
       <a routerLink="/commander" class="button"
@@ -46,7 +46,7 @@
     <p class="eyebrow">À DÉCOUVRIR</p>
     <h2 id="trailer-title">La bande-annonce.</h2>
     <p>
-      Découvrez l’univers de la soirée avant de réserver votre place pour le
+      Découvrez {{ film }} avant de réserver votre place pour le
       {{ schedule.dateLabel }} à {{ schedule.time }}.
     </p>
   </div>
@@ -54,7 +54,7 @@
     class="trailer-preview"
     type="button"
     (click)="trailerOpen.set(true)"
-    aria-label="Lire la bande-annonce de la soirée cinéma"
+    [attr.aria-label]="'Lire la bande-annonce de ' + film"
   >
     <span class="trailer-scrim"></span>
     <span class="trailer-play" aria-hidden="true"><span></span></span>
@@ -66,7 +66,7 @@
     class="trailer-modal"
     role="dialog"
     aria-modal="true"
-    aria-label="Bande-annonce de la soirée cinéma"
+    [attr.aria-label]="'Bande-annonce de ' + film"
     (keydown.escape)="trailerOpen.set(false)"
   >
     <button
@@ -79,8 +79,8 @@
     </button>
     <div class="trailer-modal-player">
       <iframe
-        src="https://www.youtube-nocookie.com/embed/-jadQJRCWqQ?autoplay=1"
-        title="Bande-annonce de la soirée cinéma du Weekend Tech"
+        src="https://www.youtube-nocookie.com/embed/TaaDkbG3I7g?autoplay=1"
+        title="Bande-annonce de {{ film }}"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowfullscreen
       ></iframe>
@@ -101,7 +101,7 @@
         <div class="ticket-offer-event">
           <time class="ticket-offer-date" [attr.datetime]="schedule.startsAt">{{ schedule.day }}<span>{{ schedule.month }}</span></time>
           <div class="ticket-offer-title">
-            <h2 id="ticket-offer-title">Soirée cinéma</h2>
+            <h2 id="ticket-offer-title">{{ film }}</h2>
             <p><strong>{{ schedule.time }}</strong>
               @if (event.location) {
                 <span aria-hidden="true">/</span><strong>{{ event.location }}</strong>

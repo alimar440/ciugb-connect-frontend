@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icon.component';
 import { ClubLogoComponent } from '../../shared/club-logo.component';
-import { CINEMA, CINEMA_SCHEDULE } from '../../core/catalog';
+import { CINEMA, CINEMA_FILM, CINEMA_SCHEDULE } from '../../core/catalog';
 @Component({
   selector: 'app-home',
   imports: [RouterLink, IconComponent, ClubLogoComponent],
@@ -10,6 +10,7 @@ import { CINEMA, CINEMA_SCHEDULE } from '../../core/catalog';
 })
 export class HomeComponent {
   readonly event = CINEMA;
+  readonly film = CINEMA_FILM;
   readonly schedule = CINEMA_SCHEDULE;
   readonly trailerOpen = signal(false);
   readonly steps = [

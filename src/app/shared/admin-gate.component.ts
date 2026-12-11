@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClubStore } from '../services/club-store.service';
+import { LoadingIndicatorComponent } from './loading-indicator.component';
 @Component({
   selector: 'app-admin-gate',
-  imports: [FormsModule],
+  imports: [FormsModule, LoadingIndicatorComponent],
   template: `
     @if (!store.admin()) {
       <section class="panel admin-login">
@@ -23,7 +24,7 @@ import { ClubStore } from '../services/club-store.service';
             aria-describedby="admin-connection-status"
           />
           @if (store.mode() === 'loading') {
-            <p id="admin-connection-status" class="small muted" role="status">Vérification du service de connexion…</p>
+            <p id="admin-connection-status" class="small muted"><app-loading label="Vérification du service de connexion…" /></p>
           } @else if (store.mode() === 'unavailable') {
             <p id="admin-connection-status" class="notice">Le serveur de connexion est momentanément indisponible. Vous pouvez réessayer ci-dessous.</p>
           } @else if (store.mode() === 'demo') {
@@ -37,7 +38,11 @@ import { ClubStore } from '../services/club-store.service';
             type="submit"
             [disabled]="busy() || !password || store.mode() === 'loading'"
           >
-            {{ busy() ? 'Connexion…' : 'Se connecter' }}
+            @if (busy()) {
+              <app-loading label="Connexion…" [announce]="false" />
+            } @else {
+              Se connecter
+            }
           </button>
         </form>
       </section>

@@ -1,5 +1,5 @@
 <section class="section-shell page-intro compact">
-  <p class="eyebrow">SOIRÉE THRILLER / WEEKEND TECH</p>
+  <p class="eyebrow">SOIRÉE CINÉMA / WEEKEND TECH</p>
   <h1>
     Gardez votre place.<br /><span class="text-red">On vous rappelle.</span>
   </h1>
@@ -111,8 +111,12 @@
               store.mode() === 'unavailable'
             "
           >
-            {{ busy() ? "Enregistrement…" : "Enregistrer ma réservation" }}
-            @if (!busy()) {
+            @if (busy()) {
+              <app-loading label="Enregistrement…" [announce]="false" />
+            } @else if (store.mode() === 'loading') {
+              <app-loading label="Connexion en cours…" [announce]="false" />
+            } @else {
+              Enregistrer ma réservation
               <app-icon name="ArrowUpRight" />
             }
           </button>
@@ -123,10 +127,11 @@
       </section>
       <aside class="panel order-summary tinted-offer">
         <p class="eyebrow">VOTRE SOIRÉE</p>
-        <h3>Un billet. Un peu de frisson.</h3>
+        <h3>{{ film }}</h3>
+        <p>{{ store.event().dateLabel }} · {{ store.event().location }}</p>
         <div class="reservation-summary-art" aria-hidden="true">
           <app-icon name="Clapperboard" [size]="54" /><span
-            >WEEKEND TECH / THRILLER</span
+            >WEEKEND TECH / CINÉMA</span
           >
         </div>
         <ul class="benefits">

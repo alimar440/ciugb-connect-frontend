@@ -4,6 +4,7 @@ import { ClubStore } from './services/club-store.service';
 import { IconComponent } from './shared/icon.component';
 import { ClubLogoComponent } from './shared/club-logo.component';
 import { ThemeService } from './services/theme.service';
+import { ConnectionStatusComponent } from './shared/connection-status.component';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +14,7 @@ import { ThemeService } from './services/theme.service';
     RouterLinkActive,
     IconComponent,
     ClubLogoComponent,
+    ConnectionStatusComponent,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',

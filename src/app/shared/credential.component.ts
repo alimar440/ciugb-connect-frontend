@@ -6,15 +6,16 @@ import { ClubStore } from '../services/club-store.service';
 import { DownloadFormat, DownloadService } from '../services/download.service';
 import { QrComponent } from './qr.component';
 import { IconComponent } from './icon.component';
-import { CINEMA, STATUS_LABELS } from '../core/catalog';
+import { CINEMA, CINEMA_FILM, STATUS_LABELS } from '../core/catalog';
+import { LoadingIndicatorComponent } from './loading-indicator.component';
 @Component({
   selector: 'app-credential',
-  imports: [FormsModule, DatePipe, QrComponent, IconComponent],
+  imports: [FormsModule, DatePipe, QrComponent, IconComponent, LoadingIndicatorComponent],
   template: `
     <article class="credential-block reservation-card">
       <div class="reservation-card-heading">
         <div>
-          <p class="eyebrow">SOIRÉE THRILLER · WEEKEND TECH</p>
+          <p class="eyebrow">SOIRÉE CINÉMA · WEEKEND TECH</p>
           <h3>{{ reservation().fullName }}</h3>
         </div>
         <span
@@ -46,7 +47,7 @@ import { CINEMA, STATUS_LABELS } from '../core/catalog';
           <div class="fun-ticket">
             <div class="fun-ticket-copy">
               <span class="genre-label">WEEKEND TECH · CLUB INFORMATIQUE</span>
-              <h3>Soirée cinéma</h3>
+              <h3>{{ film }}</h3>
               <p class="ticket-holder">{{ reservation().fullName }}</p>
               <p class="ticket-location">{{ event.dateLabel }}
                 @if (event.location) { <br />{{ event.location }} }
@@ -67,9 +68,11 @@ import { CINEMA, STATUS_LABELS } from '../core/catalog';
                 (click)="download(ticket.id)"
                 [disabled]="busy()"
               >
-                <app-icon name="Download" [size]="16" />{{
-                  busy() ? 'Préparation…' : 'Télécharger le billet'
-                }}
+                @if (busy()) {
+                  <app-loading label="Préparation du billet…" [announce]="false" />
+                } @else {
+                  <app-icon name="Download" [size]="16" />Télécharger le billet
+                }
               </button>
             </div>
             <div class="ticket-qr-stub">
@@ -127,6 +130,7 @@ import { CINEMA, STATUS_LABELS } from '../core/catalog';
 })
 export class CredentialComponent {
   readonly event = CINEMA;
+  readonly film = CINEMA_FILM;
   readonly reservation = input.required<Reservation>();
   readonly labels = STATUS_LABELS;
   readonly format = signal<DownloadFormat>('pdf');

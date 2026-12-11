@@ -58,7 +58,7 @@
       </div>
       <div class="panel scan-result" aria-live="polite">
         @if (busy()) {
-          <p role="status">Vérification en cours…</p>
+          <p><app-loading label="Contrôle du billet en cours…" /></p>
         } @else {
           @if (result(); as result) {
             <span

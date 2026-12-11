@@ -13,6 +13,14 @@ import { apiUrl } from '../core/api';
 
 const DEMO_KEY = 'ciugb-reservations-demo-v2';
 const REFERENCES_KEY = 'ciugb-reservation-references-v2';
+const REQUEST_TIMEOUT_MS = 90_000;
+const SLOW_REQUEST_MS = 8_000;
+
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
 @Injectable({ providedIn: 'root' })
 export class ClubStore {
   readonly mode = signal<'loading' | 'demo' | 'live' | 'unavailable'>(
@@ -24,8 +32,12 @@ export class ClubStore {
   readonly myOrders = signal<Reservation[]>([]);
   readonly toast = signal('');
   readonly startupError = signal('');
+  readonly myOrdersError = signal('');
+  private readonly slowRequests = signal(0);
+  readonly requestSlow = computed(() => this.slowRequests() > 0);
   private refs = this.readReferences();
   private initialization?: Promise<void>;
+  private mineRefresh?: Promise<void>;
   private toastTimer?: ReturnType<typeof setTimeout>;
   private readonly demoRequests = new Map<string, string>();
   readonly remaining = computed(() =>
@@ -43,13 +55,21 @@ export class ClubStore {
   initialize(): Promise<void> {
     return (this.initialization ??= this.start());
   }
+  retryConnection(): Promise<void> {
+    if (this.mode() === 'unavailable') {
+      this.startupError.set('');
+      this.mode.set('loading');
+      this.initialization = undefined;
+    }
+    return this.initialize();
+  }
   private async start(): Promise<void> {
     try {
       const config = await this.request<{
         configured: boolean;
         event: EventConfig;
       }>('/api/config');
-      // The catalogue controls public details, including withholding the venue.
+      // The catalogue controls public event details.
       // Keep price, capacity and remaining places supplied live by the API.
       this.event.set({
         ...config.event,
@@ -62,11 +82,6 @@ export class ClubStore {
           'Les réservations ne sont pas encore ouvertes. Réessayez plus tard ou contactez le club.',
         );
       this.mode.set('live');
-      const session = await this.request<{ authenticated: boolean }>(
-        '/api/admin-session',
-      );
-      this.admin.set(session.authenticated);
-      await this.refreshMine();
     } catch (error) {
       if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
         this.mode.set('demo');
@@ -88,6 +103,18 @@ export class ClubStore {
             : 'Service momentanément indisponible.',
         );
       }
+    }
+    if (this.mode() === 'live') {
+      // A session check must not close public bookings when configuration loaded.
+      try {
+        const session = await this.request<{ authenticated: boolean }>(
+          '/api/admin-session',
+        );
+        this.admin.set(session.authenticated);
+      } catch {
+        this.admin.set(false);
+      }
+      await this.refreshMine();
     }
   }
   private validDemo(value: unknown): value is Reservation[] {
@@ -150,26 +177,47 @@ export class ClubStore {
     body?: unknown,
     method = body === undefined ? 'GET' : 'POST',
   ): Promise<T> {
-    const response = await fetch(apiUrl(url), {
-      method,
-      credentials: 'include',
-      cache: 'no-store',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    const type = response.headers.get('content-type') ?? '';
-    if (!type.includes('application/json'))
-      throw new Error('Service de réservation momentanément indisponible.');
-    const value = await response.json();
-    if (!response.ok) {
+    const controller = new AbortController();
+    let slow = false;
+    const slowTimer = setTimeout(() => {
+      slow = true;
+      this.slowRequests.update((count) => count + 1);
+    }, SLOW_REQUEST_MS);
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(apiUrl(url), {
+        method,
+        credentials: 'include',
+        cache: 'no-store',
+        signal: controller.signal,
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
       if (response.status === 401) this.admin.set(false);
-      throw new Error(
-        typeof value.error === 'string'
-          ? value.error
-          : 'La demande a échoué. Réessayez.',
-      );
+      const type = response.headers.get('content-type') ?? '';
+      if (!type.includes('application/json'))
+        throw new ApiError('Le service de réservation est momentanément indisponible. Réessayez dans un instant.', response.status);
+      const value = await response.json();
+      if (!response.ok) {
+        throw new ApiError(
+          typeof value?.error === 'string'
+            ? value.error
+            : 'La demande a échoué. Réessayez.',
+          response.status,
+        );
+      }
+      return value as T;
+    } catch (error) {
+      if (controller.signal.aborted)
+        throw new Error('Le serveur met trop de temps à répondre. Réessayez dans un instant.');
+      if (error instanceof TypeError)
+        throw new Error('Connexion au service impossible. Vérifiez votre connexion et réessayez.');
+      throw error;
+    } finally {
+      clearTimeout(slowTimer);
+      clearTimeout(timeout);
+      if (slow) this.slowRequests.update((count) => count - 1);
     }
-    return value as T;
   }
   notify(message: string): void {
     clearTimeout(this.toastTimer);
@@ -212,7 +260,7 @@ export class ClubStore {
       reservation = await this.request<Reservation>('/api/reservations', input);
     }
     this.remember(reservation.reference);
-    await this.refreshMine();
+    this.cacheReservation(reservation);
     return reservation;
   }
   async lookup(reference: string, remember = true): Promise<Reservation> {
@@ -236,13 +284,25 @@ export class ClubStore {
     }
     if (reservation.status !== 'validated')
       reservation = { ...reservation, tickets: [] };
-    if (remember) this.remember(reservation.reference);
+    if (remember) {
+      this.remember(reservation.reference);
+      this.cacheReservation(reservation);
+    }
     return reservation;
+  }
+  private cacheReservation(reservation: Reservation): void {
+    this.myOrders.update((orders) => [reservation, ...orders.filter((r) => r.reference !== reservation.reference)]);
   }
   private async initializeIfNeeded(): Promise<void> {
     if (this.mode() === 'loading') await this.initialize();
   }
-  async refreshMine(): Promise<void> {
+  refreshMine(): Promise<void> {
+    return (this.mineRefresh ??= this.loadMine().finally(() => {
+      this.mineRefresh = undefined;
+    }));
+  }
+  private async loadMine(): Promise<void> {
+    this.myOrdersError.set('');
     if (this.mode() === 'demo') {
       this.syncDemo();
       this.myOrders.set(
@@ -253,23 +313,33 @@ export class ClubStore {
       return;
     }
     if (this.mode() !== 'live') return;
-    const reservations: Reservation[] = [];
+    const initial = new Map(this.myOrders().map((r) => [r.reference, r]));
+    const reservations = new Map(initial);
     for (const ref of this.refs) {
       try {
-        reservations.push(await this.lookup(ref, false));
-      } catch {
-        /* Le code reste conservé pour une nouvelle tentative. */
+        reservations.set(ref, await this.lookup(ref, false));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) {
+          reservations.delete(ref);
+          continue;
+        }
+        this.myOrdersError.set('Impossible d’actualiser vos réservations pour le moment. Réessayez dans un instant.');
+        break;
       }
     }
-    this.myOrders.set(reservations);
+    const current = new Map(this.myOrders().map((r) => [r.reference, r]));
+    this.myOrders.set(this.refs.flatMap((ref) => {
+      // An explicit lookup/reservation completed while this refresh was pending.
+      // Keep that newer result instead of overwriting it with a background read.
+      const latest = current.get(ref);
+      const reservation = latest && latest !== initial.get(ref)
+        ? latest
+        : reservations.get(ref);
+      return reservation ? [reservation] : [];
+    }));
   }
   async login(password: string): Promise<void> {
-    if (this.mode() === 'unavailable') {
-      this.startupError.set('');
-      this.mode.set('loading');
-      this.initialization = undefined;
-    }
-    await this.initialize();
+    await this.retryConnection();
     if (this.mode() !== 'live') throw new Error('Le serveur de connexion n’est pas disponible. Aucun accès administrateur n’a été ouvert. Réessayez plus tard.');
     const session = await this.request<{ authenticated: boolean }>('/api/admin-session', { password });
     if (session.authenticated !== true) throw new Error('Connexion non autorisée. Vérifiez vos identifiants.');
@@ -328,14 +398,20 @@ export class ClubStore {
               };
       this.saveDemo(this.orders().map((r) => (r.id === id ? next : r)));
     } else await this.request('/api/admin-reservation', { id, action });
-    await this.loadAdmin();
+    let refreshFailed = false;
+    try {
+      await this.loadAdmin();
+    } catch {
+      refreshFailed = true;
+    }
     await this.refreshMine();
     this.notify(
-      action === 'validate'
+      (action === 'validate'
         ? 'Paiement confirmé. Le billet peut maintenant être consulté et téléchargé.'
         : action === 'contact'
           ? 'Contact enregistré.'
-          : 'Réservation annulée.',
+          : 'Réservation annulée.') +
+      (refreshFailed ? ' Actualisez la liste pour voir la modification.' : ''),
     );
   }
   async verify(code: string): Promise<AccessResult> {
@@ -371,7 +447,11 @@ export class ClubStore {
       code,
       confirm: true,
     });
-    await this.loadAdmin();
+    try {
+      await this.loadAdmin();
+    } catch {
+      this.notify('Entrée enregistrée. La liste des réservations sera à actualiser.');
+    }
     return result;
   }
   async authorizedTicket(

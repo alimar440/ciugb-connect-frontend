@@ -1,15 +1,16 @@
 import { EventConfig } from '../models/domain';
 export const CINEMA_SCHEDULE = {
-  day: '12',
+  day: '19',
   month: 'DÉCEMBRE',
-  dateLabel: '12 décembre',
+  dateLabel: '19 décembre',
   time: '21h30',
-  startsAt: '2026-12-12T21:30:00Z',
+  startsAt: '2026-12-19T21:30:00Z',
 } as const;
+export const CINEMA_FILM = 'Obsession';
 export const CINEMA: EventConfig = {
   name: 'Soirée cinéma du Weekend Tech',
   dateLabel: `${CINEMA_SCHEDULE.dateLabel} · ${CINEMA_SCHEDULE.time}`,
-  location: '',
+  location: 'Amphi B',
   ticketPrice: 500,
   capacity: 120,
   remaining: 120,

@@ -17,7 +17,9 @@ async function validate(page: Page, name: string): Promise<void> {
   await expect(page.locator('.admin-booking').filter({hasText:name}).getByText('Billet validé', {exact:true})).toBeVisible();
 }
 test('cinema home, minimal form and themes fit desktop and mobile', async ({page}) => {
-  await page.goto('/'); await expect(page.locator('h1')).toContainText('Une soirée cinéma.');
+  await page.goto('/'); await expect(page.locator('h1')).toContainText('Obsession.');
+  await expect(page.locator('.hero-meta')).toContainText('19 décembre');
+  await expect(page.locator('.hero-meta')).toContainText('Amphi B');
   await expect(page.locator('.thriller-art img')).toHaveAttribute('src','cinema-poster.svg');
   await expect(page.locator('main')).not.toContainText('Carte membre');
   for (const path of ['/cinema','/commander','/mes-billets','/admin','/scan']) {

@@ -6,6 +6,7 @@ import { AccessResult } from '../../models/domain';
 import { IconComponent } from '../../shared/icon.component';
 import { QrReaderComponent } from '../../shared/qr-reader.component';
 import { AdminGateComponent } from '../../shared/admin-gate.component';
+import { LoadingIndicatorComponent } from '../../shared/loading-indicator.component';
 @Component({
   selector: 'app-scanner',
   imports: [
@@ -14,6 +15,7 @@ import { AdminGateComponent } from '../../shared/admin-gate.component';
     IconComponent,
     QrReaderComponent,
     AdminGateComponent,
+    LoadingIndicatorComponent,
   ],
   templateUrl: './scanner.component.html',
 })
