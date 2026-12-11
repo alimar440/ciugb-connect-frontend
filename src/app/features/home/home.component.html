@@ -43,7 +43,7 @@
 </div>
 <section class="section-shell trailer-section" aria-labelledby="trailer-title">
   <div class="trailer-copy">
-    <p class="eyebrow">À DÉCOUVRIR</p>
+    <p class="eyebrow">VERSION FRANÇAISE</p>
     <h2 id="trailer-title">La bande-annonce.</h2>
     <p>
       Découvrez {{ film }} avant de réserver votre place pour le
@@ -54,11 +54,11 @@
     class="trailer-preview"
     type="button"
     (click)="trailerOpen.set(true)"
-    [attr.aria-label]="'Lire la bande-annonce de ' + film"
+    [attr.aria-label]="'Lire la bande-annonce française de ' + film"
   >
     <span class="trailer-scrim"></span>
     <span class="trailer-play" aria-hidden="true"><span></span></span>
-    <span class="trailer-preview-label">Lire la bande-annonce</span>
+    <span class="trailer-preview-label">Lire la bande-annonce · VF</span>
   </button>
 </section>
 @if (trailerOpen()) {
@@ -66,7 +66,7 @@
     class="trailer-modal"
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="'Bande-annonce de ' + film"
+    [attr.aria-label]="'Bande-annonce française de ' + film"
     (keydown.escape)="trailerOpen.set(false)"
   >
     <button
@@ -79,8 +79,8 @@
     </button>
     <div class="trailer-modal-player">
       <iframe
-        src="https://www.youtube-nocookie.com/embed/TaaDkbG3I7g?autoplay=1"
-        title="Bande-annonce de {{ film }}"
+        src="https://www.youtube-nocookie.com/embed/ycN9OBsuCLg?autoplay=1"
+        title="Bande-annonce française de {{ film }}"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowfullscreen
       ></iframe>
